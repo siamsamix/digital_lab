@@ -1,0 +1,7 @@
+# Netlify builds the site with these settings. To skip the build, drag the dist folder onto app.netlify.com/drop.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
