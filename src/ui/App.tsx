@@ -1,5 +1,6 @@
-import { useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { serialize } from '../core/save'
+import { ConfirmReset } from './ConfirmReset'
 import { Editor } from './Editor'
 import { WIRE_COLORS, useApp, type Tool } from './store'
 import { Workspace } from './Workspace'
@@ -16,6 +17,8 @@ export default function App() {
   const [fileOpen, setFileOpen] = useState(false)
   const [text, setText] = useState('')
   const [fileMsg, setFileMsg] = useState('')
+  const [confirming, setConfirming] = useState(false)
+  const resetButton = useRef<HTMLButtonElement>(null)
   const toggleFile = () => { setText(serialize(s.history.present, s.inputs)); setFileMsg(''); setFileOpen(o => !o) }
   const exportFile = () => {
     const url = URL.createObjectURL(new Blob([serialize(s.history.present, s.inputs)], { type: 'application/json' }))
@@ -45,6 +48,7 @@ export default function App() {
         <button onClick={s.deleteSelected} disabled={!s.selected}>Delete</button>
         <button onClick={s.togglePause} aria-pressed={!s.running}>{s.running ? 'Pause' : 'Resume'}</button>
         <button onClick={toggleFile} aria-pressed={fileOpen}>File</button>
+        <button ref={resetButton} className="danger" onClick={() => setConfirming(true)}>Reset</button>
         <span className="muted">{s.saveNote}</span>
         <span className="zoom" role="group" aria-label="Zoom">
           <button aria-label="Zoom out" title="Zoom out (-)" onClick={() => zoomBy(0.8)}>−</button>
@@ -81,6 +85,12 @@ export default function App() {
         />
       </header>
       <Workspace />
+      {confirming && (
+        <ConfirmReset
+          onCancel={() => { setConfirming(false); resetButton.current?.focus() }}
+          onConfirm={() => { s.resetAll(); zoomBy(0); setFileOpen(false); setFileMsg(''); setConfirming(false); resetButton.current?.focus() }}
+        />
+      )}
     </>
   )
 }

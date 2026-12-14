@@ -7,7 +7,7 @@ import { serialize } from '../core/save'
 import App from './App'
 import { Labels, PartView } from './Parts'
 import { CHIPS } from '../ics/registry'
-import { useApp } from './store'
+import { LED_COLORS, WIRE_COLORS, useApp } from './store'
 
 const s = () => useApp.getState()
 const click = (...holes: string[]) => holes.forEach(h => s().place(h))
@@ -188,5 +188,25 @@ describe('changing a part after it is placed', () => {
     s().setZoom(0.01)
     expect(s().zoom).toBe(0.4)
     s().setZoom(1)
+  })
+})
+
+describe('resetting everything', () => {
+  it('starts from scratch: no circuit, no undo history, every setting back to its default', () => {
+    s().setOhms(4700); s().setFarads(1e-6); s().setLedColor('#38d66b'); s().setColor('#2e9e5b')
+    s().setZoom(2); s().setTool('led'); s().togglePause()
+    expect(s().history.present.parts.length).toBeGreaterThan(0)
+    s().resetAll()
+    const c = s().history.present
+    expect([c.boards, c.wires.length, c.parts.length]).toEqual([['b1'], 0, 0])
+    expect(s().history.past).toHaveLength(0)
+    s().undo() // nothing to go back to
+    expect(s().history.present.parts).toHaveLength(0)
+    expect(s()).toMatchObject({ inputs: {}, tool: 'wire', ohms: 220, farads: 10e-6, zoom: 1, running: true, selected: null, draft: null, drag: null, time: 0 })
+    expect(s().ledColor).toBe(LED_COLORS[0].hex)
+    expect(s().color).toBe(WIRE_COLORS[0].hex)
+    expect(s().sim.leds).toEqual({})
+    expect(s().sim.ics).toEqual({})
+    expect(s().sim.errors).toEqual([])
   })
 })

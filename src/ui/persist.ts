@@ -16,6 +16,11 @@ export function loadSaved(): { loaded: Loaded | null; note: string } {
   }
 }
 
+/** Forgets the circuit kept in this browser. */
+export function clearSaved(): void {
+  try { localStorage.removeItem(KEY) } catch { /* nothing was kept, or storage is blocked */ }
+}
+
 /** True if the browser accepted the text. */
 export function saveNow(text: string): boolean {
   try { localStorage.setItem(KEY, text); return true } catch { return false }

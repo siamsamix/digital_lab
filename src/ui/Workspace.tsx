@@ -60,7 +60,7 @@ export function Workspace() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as Element).closest?.('input, select')) return
+      if ((e.target as Element).closest?.('input, select, [role="alertdialog"]')) return
       const s = useApp.getState()
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); s.undo() }
       else if (e.key === 'Escape') s.escape()

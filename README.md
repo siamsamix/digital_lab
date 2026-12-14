@@ -18,6 +18,9 @@ For a copy you can keep or share, open **File**, then **Export file**: you get `
 If your browser blocks downloads, copy the text in the File box and paste it back later.
 Loading a file, or starting a new circuit, can be undone.
 
+**Reset** (next to File) starts everything again from scratch: the circuit, the undo history, the copy saved in the browser and every setting. It asks first, and it cannot be undone.
+**New circuit**, in the File box, only clears the board, and that can be undone.
+
 ## Putting it online
 
 The site is plain files in `dist`, so any static host works.

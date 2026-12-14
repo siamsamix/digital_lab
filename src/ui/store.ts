@@ -10,7 +10,7 @@ import { buttonPins, dipPins } from '../core/parts'
 import { simulate, type Sim } from '../core/simulate'
 import { parseSave, serialize } from '../core/save'
 import { CHIPS, getChip } from '../ics/registry'
-import { loadSaved, saveNow } from './persist'
+import { clearSaved, loadSaved, saveNow } from './persist'
 import { MAX_ZOOM, MIN_ZOOM } from './zoom'
 
 export const WIRE_COLORS = [
@@ -54,6 +54,7 @@ interface State {
   addBoard(): void
   setTool(t: Tool): void
   newCircuit(): void
+  resetAll(): void // start again from scratch: no circuit, no undo history, no saved copy, every setting back to its default
   loadText(text: string): string // '' when loaded, otherwise what is wrong with the text
   place(hole: HoleId, keep?: boolean): void
   startWire(from: HoleId): void
@@ -116,6 +117,15 @@ export const useApp = create<State>()((set, get) => {
     drag: null,
     addBoard: () => apply(addBoard),
     newCircuit: () => { set({ inputs: {}, selected: null }); apply(() => emptyCircuit()) }, // undo brings the old circuit back
+    resetAll: () => {
+      const blank = emptyCircuit()
+      set({
+        history: newHistory(blank), inputs: {}, sim: simulate(blank, {}, getChip), running: true, time: 0, zoom: 1,
+        tool: 'wire', pending: null, notice: '', saveNote: 'Reset: started from scratch', selected: null, draft: null, drag: null,
+        ohms: 220, farads: 10e-6, ledColor: LED_COLORS[0].hex, chip: CHIPS[0].id, color: WIRE_COLORS[0].hex,
+      })
+      forgetEverything()
+    },
     loadText: text => {
       const r = parseSave(text)
       if ('error' in r) return r.error
@@ -259,3 +269,12 @@ useApp.subscribe((s, prev) => {
 })
 if (typeof window !== 'undefined') window.addEventListener('pagehide', save)
 schedule() // a circuit that was saved with a running timer starts it again
+
+// After a reset: stop the clock and any save that was waiting, and forget the copy kept in this browser.
+function forgetEverything() {
+  clearTimeout(wake)
+  clearTimeout(saveTimer)
+  anchor = { real: performance.now(), sim: 0, speed: 1 }
+  savedText = serialize(useApp.getState().history.present, useApp.getState().inputs)
+  clearSaved()
+}

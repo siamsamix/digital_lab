@@ -136,3 +136,14 @@ html, body, #root { height: 100%; }
 .ic-text { font: 600 11px ui-monospace, Menlo, Consolas, monospace; }
 .ic-pin { font: 7.5px ui-monospace, Menlo, Consolas, monospace; }
 .ic-warn { font: 700 8px system-ui, sans-serif; }
+
+/* Reset, and the box that asks first. */
+button.danger { border-color: #d64545; color: #d64545; }
+button.danger:hover:not(:disabled) { border-color: #d64545; background: rgba(214, 69, 69, 0.12); }
+button.danger-solid { border-color: #d64545; background: #d64545; color: #fff; }
+button.danger-solid:hover:not(:disabled) { border-color: #b83a3a; background: #b83a3a; }
+.scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
+.dialog { width: min(92vw, 27rem); padding: 18px 20px; border-radius: 12px; background: var(--panel); color: var(--fg); border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); }
+.dialog h2 { margin: 0 0 8px; font-size: 16px; }
+.dialog p { margin: 0 0 16px; color: var(--muted); }
+.dialog .row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

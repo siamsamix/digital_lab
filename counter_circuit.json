@@ -1,0 +1,468 @@
+{
+ "format": "digital-lab-simulator",
+ "version": 1,
+ "boards": [
+  "b1",
+  "b2"
+ ],
+ "wires": [
+  {
+   "id": "w2",
+   "from": "b1:R1.49",
+   "to": "b1:R2.49",
+   "bends": [],
+   "color": "#2b2d31"
+  },
+  {
+   "id": "w4",
+   "from": "b1:R0.48",
+   "to": "b1:R3.48",
+   "bends": [],
+   "color": "#d64545"
+  },
+  {
+   "id": "w6",
+   "from": "b1:8g",
+   "to": "b1:9d",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w8",
+   "from": "b1:7a",
+   "to": "b1:R0.4",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w9",
+   "from": "b1:7j",
+   "to": "b1:R2.4",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w11",
+   "from": "b1:10j",
+   "to": "b1:R3.6",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w20",
+   "from": "b1:29a",
+   "to": "b1:R0.22",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w21",
+   "from": "b1:35j",
+   "to": "b1:R2.27",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w24",
+   "from": "b1:41h",
+   "to": "b1:42d",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w25",
+   "from": "b1:42c",
+   "to": "b1:30c",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w26",
+   "from": "b1:41a",
+   "to": "b1:R0.32",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w27",
+   "from": "b1:47j",
+   "to": "b1:R2.37",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w28",
+   "from": "b1:31g",
+   "to": "b1:43g",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w29",
+   "from": "b1:43h",
+   "to": "b1:44d",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w30",
+   "from": "b1:32b",
+   "to": "b1:44b",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w31",
+   "from": "b1:9h",
+   "to": "b1:31h",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w34",
+   "from": "b1:31a",
+   "to": "b1:33h",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w35",
+   "from": "b1:42h",
+   "to": "b1:34d",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w36",
+   "from": "b1:43d",
+   "to": "b1:45g",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w37",
+   "from": "b1:44j",
+   "to": "b1:R3.35",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w38",
+   "from": "b1:45a",
+   "to": "b1:R0.35",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w39",
+   "from": "b1:33a",
+   "to": "b1:R0.25",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w40",
+   "from": "b1:R3.49",
+   "to": "b2:R0.49",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w41",
+   "from": "b1:R2.47",
+   "to": "b2:R1.47",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w42",
+   "from": "b2:R3.0",
+   "to": "b2:R0.0",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w43",
+   "from": "b2:R1.1",
+   "to": "b2:R2.1",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w52",
+   "from": "b1:33j",
+   "to": "b2:35a",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w53",
+   "from": "b1:34a",
+   "to": "b2:37a",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w54",
+   "from": "b1:45i",
+   "to": "b2:39a",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w56",
+   "from": "b1:42a",
+   "to": "b1:54d",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w59",
+   "from": "b1:54j",
+   "to": "b1:R2.43",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w77",
+   "from": "b1:32i",
+   "to": "b1:41i",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w78",
+   "from": "b1:29j",
+   "to": "b1:R3.22",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w79",
+   "from": "b1:30j",
+   "to": "b1:46c",
+   "bends": [],
+   "color": "#3b6fd4"
+  },
+  {
+   "id": "w80",
+   "from": "b2:41a",
+   "to": "b1:46a",
+   "bends": [],
+   "color": "#3b6fd4"
+  }
+ ],
+ "parts": [
+  {
+   "id": "p1",
+   "kind": "ic",
+   "pins": [
+    "b1:7f",
+    "b1:8f",
+    "b1:9f",
+    "b1:10f",
+    "b1:10e",
+    "b1:9e",
+    "b1:8e",
+    "b1:7e"
+   ],
+   "chip": "555"
+  },
+  {
+   "id": "p5",
+   "kind": "led",
+   "pins": [
+    "b1:17j",
+    "b1:R2.12"
+   ],
+   "color": "#ff4d4d"
+  },
+  {
+   "id": "p10",
+   "kind": "resistor",
+   "pins": [
+    "b1:9i",
+    "b1:17i"
+   ],
+   "ohms": 1000
+  },
+  {
+   "id": "p15",
+   "kind": "supply",
+   "pins": [
+    "b1:R3.0",
+    "b1:R2.0"
+   ]
+  },
+  {
+   "id": "p18",
+   "kind": "ic",
+   "pins": [
+    "b1:29f",
+    "b1:30f",
+    "b1:31f",
+    "b1:32f",
+    "b1:33f",
+    "b1:34f",
+    "b1:35f",
+    "b1:35e",
+    "b1:34e",
+    "b1:33e",
+    "b1:32e",
+    "b1:31e",
+    "b1:30e",
+    "b1:29e"
+   ],
+   "chip": "7474"
+  },
+  {
+   "id": "p19",
+   "kind": "ic",
+   "pins": [
+    "b1:41f",
+    "b1:42f",
+    "b1:43f",
+    "b1:44f",
+    "b1:45f",
+    "b1:46f",
+    "b1:47f",
+    "b1:47e",
+    "b1:46e",
+    "b1:45e",
+    "b1:44e",
+    "b1:43e",
+    "b1:42e",
+    "b1:41e"
+   ],
+   "chip": "7474"
+  },
+  {
+   "id": "p44",
+   "kind": "led",
+   "pins": [
+    "b2:35e",
+    "b2:35f"
+   ],
+   "color": "#ff4d4d"
+  },
+  {
+   "id": "p45",
+   "kind": "led",
+   "pins": [
+    "b2:37e",
+    "b2:37f"
+   ],
+   "color": "#ff4d4d"
+  },
+  {
+   "id": "p46",
+   "kind": "led",
+   "pins": [
+    "b2:39e",
+    "b2:39f"
+   ],
+   "color": "#ff4d4d"
+  },
+  {
+   "id": "p47",
+   "kind": "led",
+   "pins": [
+    "b2:41e",
+    "b2:41f"
+   ],
+   "color": "#ff4d4d"
+  },
+  {
+   "id": "p49",
+   "kind": "resistor",
+   "pins": [
+    "b2:37j",
+    "b2:R2.29"
+   ],
+   "ohms": 1000
+  },
+  {
+   "id": "p50",
+   "kind": "resistor",
+   "pins": [
+    "b2:39j",
+    "b2:R2.30"
+   ],
+   "ohms": 1000
+  },
+  {
+   "id": "p51",
+   "kind": "resistor",
+   "pins": [
+    "b2:41j",
+    "b2:R2.32"
+   ],
+   "ohms": 1000
+  },
+  {
+   "id": "p57",
+   "kind": "resistor",
+   "pins": [
+    "b1:R0.43",
+    "b1:54b"
+   ],
+   "ohms": 1000
+  },
+  {
+   "id": "p58",
+   "kind": "switch",
+   "pins": [
+    "b1:54e",
+    "b1:54f"
+   ]
+  },
+  {
+   "id": "p63",
+   "kind": "capacitor",
+   "pins": [
+    "b1:10a",
+    "b1:R1.7"
+   ],
+   "farads": 1e-7
+  },
+  {
+   "id": "p65",
+   "kind": "capacitor",
+   "pins": [
+    "b1:9a",
+    "b1:R1.5"
+   ],
+   "farads": 0.00005
+  },
+  {
+   "id": "p69",
+   "kind": "resistor",
+   "pins": [
+    "b1:7b",
+    "b1:8b"
+   ],
+   "ohms": 5000
+  },
+  {
+   "id": "p70",
+   "kind": "resistor",
+   "pins": [
+    "b1:8c",
+    "b1:9c"
+   ],
+   "ohms": 5000
+  },
+  {
+   "id": "p74",
+   "kind": "resistor",
+   "pins": [
+    "b2:35j",
+    "b2:R2.27"
+   ],
+   "ohms": 1
+  }
+ ],
+ "switches": {
+  "p58": true
+ }
+}
