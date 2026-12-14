@@ -1,9 +1,9 @@
 import { useState, type ChangeEvent } from 'react'
-import { QUICK_FARADS, QUICK_OHMS, formatFarads, formatOhms, parseFarads, parseOhms } from '../core/parts'
 import { serialize } from '../core/save'
-import { CHIPS } from '../ics/registry'
-import { LED_COLORS, WIRE_COLORS, useApp, type Tool } from './store'
+import { Editor } from './Editor'
+import { WIRE_COLORS, useApp, type Tool } from './store'
 import { Workspace } from './Workspace'
+import { zoomBy } from './zoom'
 
 const TOOLS: [Tool, string][] = [
   ['wire', 'Wire'], ['resistor', 'Resistor'], ['led', 'LED'],
@@ -12,6 +12,7 @@ const TOOLS: [Tool, string][] = [
 
 export default function App() {
   const s = useApp()
+  const sel = s.history.present.parts.find(p => p.id === s.selected)
   const [fileOpen, setFileOpen] = useState(false)
   const [text, setText] = useState('')
   const [fileMsg, setFileMsg] = useState('')
@@ -35,16 +36,6 @@ export default function App() {
     e.target.value = ''
     if (file) load(await file.text(), file.name)
   }
-  const commitOhms = (el: HTMLInputElement) => {
-    const v = parseOhms(el.value)
-    if (v) s.setOhms(v)
-    else el.value = formatOhms(s.ohms)
-  }
-  const commitFarads = (el: HTMLInputElement) => {
-    const v = parseFarads(el.value)
-    if (v) s.setFarads(v)
-    else el.value = formatFarads(s.farads)
-  }
   return (
     <>
       <header className="bar">
@@ -55,6 +46,11 @@ export default function App() {
         <button onClick={s.togglePause} aria-pressed={!s.running}>{s.running ? 'Pause' : 'Resume'}</button>
         <button onClick={toggleFile} aria-pressed={fileOpen}>File</button>
         <span className="muted">{s.saveNote}</span>
+        <span className="zoom" role="group" aria-label="Zoom">
+          <button aria-label="Zoom out" title="Zoom out (-)" onClick={() => zoomBy(0.8)}>−</button>
+          <button aria-label="Fit to window" title="Fit to window (0)" onClick={() => zoomBy(0)}>{Math.round(s.zoom * 100)}%</button>
+          <button aria-label="Zoom in" title="Zoom in (+)" onClick={() => zoomBy(1.25)}>+</button>
+        </span>
         <span className="swatches" role="group" aria-label="Wire colour">
           {WIRE_COLORS.map(c => (
             <button
@@ -77,26 +73,12 @@ export default function App() {
           {TOOLS.map(([t, label]) => (
             <button key={t} aria-pressed={s.tool === t} onClick={() => s.setTool(t)}>{label}</button>
           ))}
-          <span className="sep" />
-          {QUICK_OHMS.map(v => (
-            <button key={v} aria-pressed={s.ohms === v} onClick={() => s.setOhms(v)}>{formatOhms(v)}</button>
-          ))}
-          <input
-            key={s.ohms} className="ohms" aria-label="Resistor value" defaultValue={formatOhms(s.ohms)}
-            onBlur={e => commitOhms(e.currentTarget)} onKeyDown={e => e.key === 'Enter' && commitOhms(e.currentTarget)}
-          />
-          <input
-            key={s.farads} className="ohms" list="cap-values" aria-label="Capacitor value" defaultValue={formatFarads(s.farads)}
-            onBlur={e => commitFarads(e.currentTarget)} onKeyDown={e => e.key === 'Enter' && commitFarads(e.currentTarget)}
-          />
-          <datalist id="cap-values">{QUICK_FARADS.map(v => <option key={v} value={formatFarads(v)} />)}</datalist>
-          <select aria-label="LED colour" value={s.ledColor} onChange={e => s.setLedColor(e.target.value)}>
-            {LED_COLORS.map(c => <option key={c.hex} value={c.hex}>{c.name} LED</option>)}
-          </select>
-          <select aria-label="Chip" value={s.chip} onChange={e => s.setChip(e.target.value)}>
-            {CHIPS.map(c => <option key={c.id} value={c.id}>{c.id} {c.name}</option>)}
-          </select>
         </div>
+        <Editor
+          part={sel} tool={s.tool}
+          next={{ ohms: s.ohms, farads: s.farads, ledColor: s.ledColor, chip: s.chip }}
+          set={{ ohms: s.setOhms, farads: s.setFarads, ledColor: s.setLedColor, chip: s.setChip }}
+        />
       </header>
       <Workspace />
     </>

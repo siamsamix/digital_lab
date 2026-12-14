@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { BOARD_GAP, BOARD_H, BOARD_W, PITCH, allHoles, describeHole, type Hole } from '../core/breadboard'
 import { buildNets, occupiedHoles, type Point } from '../core/circuit'
 import { Breadboard } from './Breadboard'
-import { MARGIN, PartView } from './Parts'
+import { Labels, MARGIN, PartView } from './Parts'
+import { NAME } from './Editor'
 import { resolveClick } from './pick'
 import { MAX_HZ, useApp, type Tool } from './store'
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_EVENT, zoomBy } from './zoom'
 
 const SNAP = PITCH * 0.55 // how close the pointer must be to a hole to snap to it
 const HALF = PITCH / 2
@@ -12,7 +14,6 @@ const snapGrid = (p: Point): Point => ({ x: Math.round(p.x / HALF) * HALF, y: Ma
 const path = (a: Point, bends: Point[], b: Point) => [a, ...bends, b].map(p => `${p.x},${p.y}`).join(' ')
 const PART_BODY = '.res, .led-body, .sw-body, .btn-body, .supply-body, .ic-body, .cap, .pick'
 const TWO_LEGS = new Set(['resistor', 'capacitor', 'led', 'switch', 'supply']) // parts whose legs can be dragged apart
-const NAME: Record<string, string> = { resistor: 'Resistor', capacitor: 'Capacitor', led: 'LED', switch: 'Switch', button: 'Push button', supply: '5 V supply', ic: 'Chip' }
 const HINT: Record<Tool, [string, string]> = {
   wire: ['Click a hole to start a wire. Click a part or wire to select it, drag a part to move it.', ''],
   resistor: ['Click a hole for one end of the resistor.', 'Now click a hole for the other end.'],
@@ -26,16 +27,19 @@ const HINT: Record<Tool, [string, string]> = {
 
 export function Workspace() {
   const svgRef = useRef<SVGSVGElement>(null)
+  const workRef = useRef<HTMLElement>(null)
+  const anchor = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null) // the point to keep under the pointer while zooming
   const suppress = useRef(false) // the click that follows a drag is not a real click
-  const { history, inputs, sim, running, tool, pending, notice, color, selected, draft, drag,
+  const { history, inputs, sim, running, tool, pending, notice, color, selected, draft, drag, zoom,
     startWire, addBend, finishWire, select, place, toggleSwitch, press, dragStart, dragMove } = useApp()
   const circuit = history.present
+  const shown = circuit.parts.map(p => (drag && drag.id === p.id ? { ...p, pins: drag.pins } : p)) // a part being dragged is drawn where it would land
   const [pointer, setPointer] = useState<Point | null>(null)
 
   const holes = useMemo(() => allHoles(circuit.boards), [circuit.boards])
   const pos = useMemo(() => new Map(holes.map(h => [h.id, h])), [holes])
   const nets = useMemo(() => buildNets(circuit, inputs), [circuit, inputs])
-  const supplies = circuit.parts.filter(p => p.kind === 'supply')
+  const supplies = shown.filter(p => p.kind === 'supply')
   const taken = useMemo(() => occupiedHoles(circuit), [circuit])
   const fastest = Math.max(0, ...Object.values(sim.timers).map(t => 1 / (t.high + t.low)))
 
@@ -61,6 +65,9 @@ export function Workspace() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); s.undo() }
       else if (e.key === 'Escape') s.escape()
       else if (e.key === 'Delete' || e.key === 'Backspace') s.deleteSelected()
+      else if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) zoomBy(1.25)
+      else if (!e.ctrlKey && !e.metaKey && e.key === '-') zoomBy(0.8)
+      else if (!e.ctrlKey && !e.metaKey && e.key === '0') zoomBy(0)
     }
     const release = () => {
       const s = useApp.getState()
@@ -71,6 +78,46 @@ export function Workspace() {
     window.addEventListener('mouseup', release)
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('mouseup', release) }
   }, [])
+
+  // Zoom: the buttons and keys send an event. Ctrl or Cmd with the wheel (or a pinch) zooms about the pointer.
+  useEffect(() => {
+    const work = workRef.current
+    const svg = svgRef.current
+    if (!work || !svg) return
+    const zoomAt = (factor: number, cx: number, cy: number) => {
+      const st = useApp.getState()
+      if (factor === 0) { st.setZoom(1); work.scrollTo(0, 0); return }
+      const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, st.zoom * factor))
+      if (next === st.zoom) return
+      const r = svg.getBoundingClientRect()
+      anchor.current = { fx: (cx - r.left) / r.width, fy: (cy - r.top) / r.height, cx, cy }
+      st.setZoom(next)
+    }
+    const onZoom = (e: Event) => {
+      const r = work.getBoundingClientRect()
+      zoomAt((e as CustomEvent<number>).detail, r.left + r.width / 2, r.top + r.height / 2)
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      zoomAt(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY)
+    }
+    window.addEventListener(ZOOM_EVENT, onZoom)
+    work.addEventListener('wheel', onWheel, { passive: false })
+    return () => { window.removeEventListener(ZOOM_EVENT, onZoom); work.removeEventListener('wheel', onWheel) }
+  }, [])
+
+  // After a zoom, scroll so that the point that was under the pointer is still under it.
+  useLayoutEffect(() => {
+    const a = anchor.current
+    anchor.current = null
+    const work = workRef.current
+    const svg = svgRef.current
+    if (!a || !work || !svg) return
+    const r = svg.getBoundingClientRect()
+    work.scrollLeft += r.left + a.fx * r.width - a.cx
+    work.scrollTop += r.top + a.fy * r.height - a.cy
+  }, [zoom])
 
   const onClick = (e: MouseEvent) => {
     if (suppress.current) return
@@ -116,14 +163,17 @@ export function Workspace() {
     : selected ? 'Wire selected. Delete removes it. A colour swatch recolours it.' : ''
 
   return (
-    <main className="work">
+    <main className="work" ref={workRef}>
+      <div className="alerts">
       {sim.errors.map((e, i) => <div key={i} className="alert" role="alert">{e.message}</div>)}
       {!running && <div className="alert paused">Paused. Resume to update the LEDs and warnings.</div>}
       {fastest > MAX_HZ && <div className="alert paused">A timer output runs at {Math.round(fastest)} Hz, too fast to see, so time is slowed {Math.round(fastest / MAX_HZ)} times.</div>}
+      </div>
       <svg
         ref={svgRef}
         className={`canvas${hover || draft || tool !== 'wire' ? ' live' : ''}${drag ? ' grabbing' : ''}`}
         aria-label="Breadboards"
+        style={{ width: `calc(min(100%, 1500px) * ${zoom})` }}
         viewBox={`${-MARGIN} ${-HALF} ${MARGIN + BOARD_W + PITCH} ${H + PITCH}`}
         onClick={onClick}
         onMouseDown={onMouseDown}
@@ -131,9 +181,9 @@ export function Workspace() {
         onMouseLeave={() => setPointer(null)}
       >
         {circuit.boards.map((b, i) => <Breadboard key={b} id={b} index={i} />)}
-        {circuit.parts.map(p => (
+        {shown.map(p => (
           <PartView
-            key={p.id} part={drag && drag.id === p.id ? { ...p, pins: drag.pins } : p} pos={pos} sim={sim} active={!!inputs[p.id]} selected={selected === p.id}
+            key={p.id} part={p} pos={pos} sim={sim} active={!!inputs[p.id]} selected={selected === p.id}
             slot={supplies.indexOf(p)} onToggle={() => toggleSwitch(p.id)} onPress={d => press(p.id, d)}
           />
         ))}
@@ -153,6 +203,7 @@ export function Workspace() {
             </g>
           )
         })}
+        <Labels parts={shown} pos={pos} />
         {joined.map(h => <circle key={h.id} className="net" cx={h.x} cy={h.y} r={4.4} />)}
         {sim.errors.flatMap(e => e.holes).map(id => {
           const h = pos.get(id)

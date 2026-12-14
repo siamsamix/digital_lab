@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { PITCH, type Hole } from '../core/breadboard'
 import type { Part } from '../core/circuit'
 import { formatFarads, formatOhms } from '../core/parts'
@@ -45,7 +46,6 @@ export function PartView({ part, pos, sim, active, selected, slot, onToggle, onP
       <g data-item={part.id} className={cls}>
         {lead}
         <rect className="res" transform={turn} x={-body / 2} y={-4.5} width={body} height={9} rx={4} />
-        <text className="tag" x={mx} y={my - 9}>{formatOhms(part.ohms ?? 0)}</text>
         {legs}
       </g>
     )
@@ -57,7 +57,6 @@ export function PartView({ part, pos, sim, active, selected, slot, onToggle, onP
       <g data-item={part.id} className={cls}>
         {lead}
         <rect className="cap" transform={turn} x={-body / 2} y={-6} width={body} height={12} rx={3} />
-        <text className="tag" x={mx} y={my - 10}>{formatFarads(part.farads ?? 0)}</text>
         {legs}
       </g>
     )
@@ -159,4 +158,33 @@ export function PartView({ part, pos, sim, active, selected, slot, onToggle, onP
       {legs}
     </g>
   )
+}
+
+/**
+ * The values of resistors and capacitors, drawn above the wires so they can be read.
+ * A label that would cover another one is moved to a free place nearby.
+ */
+export function Labels({ parts, pos }: { parts: Part[]; pos: Map<string, Hole> }) {
+  const placed: { x0: number; x1: number; y0: number; y1: number }[] = []
+  const labels: ReactElement[] = []
+  for (const p of parts) {
+    const text = p.kind === 'resistor' ? formatOhms(p.ohms ?? 0) : p.kind === 'capacitor' ? formatFarads(p.farads ?? 0) : ''
+    const a = pos.get(p.pins[0])
+    const b = pos.get(p.pins[1])
+    if (!text || !a || !b) continue
+    const mx = (a.x + b.x) / 2
+    const my = (a.y + b.y) / 2
+    const w = text.length * 5.8 + 4
+    const upright = Math.abs(b.y - a.y) > Math.abs(b.x - a.x)
+    // [x, baseline y] of each place to try: beside a part that stands upright, above or below one that lies flat
+    const spots = upright
+      ? [[mx + 13, my + 3], [mx + 13, my - 11], [mx + 13, my + 17], [mx - 13 - w, my + 3]]
+      : [[mx, my - 13], [mx, my + 17], [mx, my - 27], [mx, my + 31]]
+    const box = ([x, y]: number[]) => ({ x0: upright ? x : x - w / 2, x1: upright ? x + w : x + w / 2, y0: y - 9, y1: y + 3 })
+    const clear = (s: number[]) => !placed.some(r => { const q = box(s); return q.x0 < r.x1 && q.x1 > r.x0 && q.y0 < r.y1 && q.y1 > r.y0 })
+    const spot = spots.find(clear) ?? spots[0]
+    placed.push(box(spot))
+    labels.push(<text key={p.id} className="tag value" x={spot[0]} y={spot[1]} style={{ textAnchor: upright ? 'start' : 'middle' }}>{text}</text>)
+  }
+  return <g>{labels}</g>
 }

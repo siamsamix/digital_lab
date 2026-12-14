@@ -11,6 +11,7 @@ import { simulate, type Sim } from '../core/simulate'
 import { parseSave, serialize } from '../core/save'
 import { CHIPS, getChip } from '../ics/registry'
 import { loadSaved, saveNow } from './persist'
+import { MAX_ZOOM, MIN_ZOOM } from './zoom'
 
 export const WIRE_COLORS = [
   { name: 'Red', hex: '#d64545' },
@@ -36,6 +37,7 @@ interface State {
   inputs: Inputs // switches closed, buttons pressed
   sim: Sim // last simulation result (frozen while paused)
   running: boolean
+  zoom: number // 1 fits the window
   time: number // set by the clock each time a timer's output changes, so the simulation runs again
   tool: Tool
   pending: HoleId | null // first leg of a part that is waiting for its second
@@ -67,6 +69,7 @@ interface State {
   setLedColor(hex: string): void
   setChip(id: string): void
   setFarads(v: number): void
+  setZoom(z: number): void
   deleteSelected(): void
   toggleSwitch(id: string): void
   press(id: string, down: boolean): void
@@ -74,6 +77,11 @@ interface State {
   togglePause(): void
   undo(): void
 }
+
+// Forget what a chip remembered, so a part that is swapped for a different chip starts from power-up.
+const without = <T>(o: Record<string, T>, id: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== id)) as Record<string, T>
+const forget = (sim: Sim, id: string): Sim =>
+  ({ ...sim, keep: { out: without(sim.keep.out, id), mem: without(sim.keep.mem, id), t0: without(sim.keep.t0, id) } })
 
 export const useApp = create<State>()((set, get) => {
   const saved = loadSaved()
@@ -92,6 +100,7 @@ export const useApp = create<State>()((set, get) => {
     inputs: switches,
     sim: simulate(first, switches, getChip),
     running: true,
+    zoom: 1,
     time: 0,
     tool: 'wire',
     pending: null,
@@ -170,7 +179,15 @@ export const useApp = create<State>()((set, get) => {
     },
     setOhms: v => { set({ ohms: v }); retune('resistor', { ohms: v }) },
     setLedColor: hex => { set({ ledColor: hex }); retune('led', { color: hex }) },
-    setChip: id => set({ chip: id }),
+    setChip: id => {
+      const { selected, history, sim } = get()
+      const part = history.present.parts.find(p => p.id === selected && p.kind === 'ic')
+      if (!part) { set({ chip: id }); return }
+      if (getChip(id)?.pins !== part.pins.length) return // a different package would not fit these holes
+      set({ chip: id, sim: forget(sim, part.id) })
+      apply(c => updatePart(c, part.id, { chip: id }))
+    },
+    setZoom: z => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)) }),
     setFarads: v => { set({ farads: v }); retune('capacitor', { farads: v }) },
     deleteSelected: () => {
       const { selected } = get()

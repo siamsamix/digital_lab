@@ -5,7 +5,7 @@ import type { Part } from '../core/circuit'
 import { dipPins } from '../core/parts'
 import { serialize } from '../core/save'
 import App from './App'
-import { PartView } from './Parts'
+import { Labels, PartView } from './Parts'
 import { CHIPS } from '../ics/registry'
 import { useApp } from './store'
 
@@ -70,7 +70,10 @@ describe('placing a capacitor', () => {
     expect(cap.farads).toBe(100e-9)
     const pos = new Map(allHoles(s().history.present.boards).map(h => [h.id, h]))
     const html = renderToString(
-      <svg><PartView part={cap} pos={pos} sim={s().sim} active={false} selected={false} slot={0} onToggle={() => {}} onPress={() => {}} /></svg>,
+      <svg>
+        <PartView part={cap} pos={pos} sim={s().sim} active={false} selected={false} slot={0} onToggle={() => {}} onPress={() => {}} />
+        <Labels parts={[cap]} pos={pos} />
+      </svg>,
     )
     expect(html).toContain('100 nF')
   })
@@ -139,5 +142,51 @@ describe('saving and loading', () => {
     expect(s().history.present.parts).toHaveLength(before.parts.length)
     expect(s().loadText('not a circuit')).not.toBe('')
     expect(s().history.present.parts).toHaveLength(before.parts.length) // a bad file changes nothing
+  })
+})
+
+describe('changing a part after it is placed', () => {
+  const placed = (kind: string) => s().history.present.parts.filter(p => p.kind === kind).at(-1)!
+  const now = (id: string) => s().history.present.parts.find(p => p.id === id)!
+
+  it('changes the value of the selected resistor, capacitor and LED, and undo puts them back', () => {
+    s().setTool('resistor'); click('b1:58a', 'b1:60a')
+    const r = placed('resistor').id
+    const was = now(r).ohms
+    s().select(r); s().setOhms(4700)
+    expect(now(r).ohms).toBe(4700)
+    s().undo()
+    expect(now(r).ohms).toBe(was)
+
+    s().setTool('capacitor'); click('b1:58b', 'b1:60b')
+    const c = placed('capacitor').id
+    s().select(c); s().setFarads(1e-6)
+    expect(now(c).farads).toBe(1e-6)
+
+    s().setTool('led'); click('b1:58d', 'b1:60d')
+    const l = placed('led').id
+    s().select(l); s().setLedColor('#38d66b')
+    expect(now(l).color).toBe('#38d66b')
+  })
+
+  it('swaps the chip of a selected chip for another that fits, and refuses one that does not', () => {
+    const fits = CHIPS.filter(c => c.pins === 14)
+    s().setChip(fits[0].id); s().setTool('ic'); click('b1:50c')
+    const id = placed('ic').id
+    s().select(id)
+    s().setChip(fits[1].id)
+    expect(now(id).chip).toBe(fits[1].id)
+    const before = s().chip
+    s().setChip(CHIPS.find(c => c.pins === 16)!.id) // a 16-pin chip does not fit 14 holes
+    expect(now(id).chip).toBe(fits[1].id)
+    expect(s().chip).toBe(before)
+  })
+
+  it('keeps the zoom between 40% and 400%', () => {
+    s().setZoom(100)
+    expect(s().zoom).toBe(4)
+    s().setZoom(0.01)
+    expect(s().zoom).toBe(0.4)
+    s().setZoom(1)
   })
 })

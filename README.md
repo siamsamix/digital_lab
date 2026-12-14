@@ -33,3 +33,7 @@ The address is `https://<your-name>.github.io/<repository>/`.
 ## For the coding agent
 
 Read `SPEC.md` and `AGENTS.md`. Saved files are described in `src/core/save.ts`.
+
+## Zoom
+
+Use the − and + buttons by the toolbar, the `-`, `+` and `0` keys, or hold Ctrl (Cmd on a Mac) and scroll or pinch. Scroll to move around.
