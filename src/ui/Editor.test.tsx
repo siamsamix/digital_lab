@@ -12,9 +12,12 @@ const draw = (part: Part | undefined, tool: Tool = 'wire') =>
   renderToString(<Editor part={part} tool={tool} next={next} set={{ ohms: none, farads: none, ledColor: none, chip: none }} />)
 
 describe('the value bar', () => {
-  it('shows nothing when nothing is selected and no part tool is armed', () => {
-    expect(draw(undefined)).toBe('')
-    expect(draw(undefined, 'switch')).toBe('') // a switch has no value to set
+  it('keeps its place, with a hint, when there is nothing to set, so picking a part never moves the board', () => {
+    for (const html of [draw(undefined), draw(undefined, 'switch')]) { // a switch has no value to set
+      expect(html).toContain('class="editor"')
+      expect(html).toContain('Click a part to change its value')
+    }
+    expect(draw({ id: 'p1', kind: 'resistor', pins: ['b1:5a', 'b1:9a'], ohms: 220 })).toContain('class="editor sel"')
   })
 
   it('shows the value of the selected part, not the default for the next one', () => {

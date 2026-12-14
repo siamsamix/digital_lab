@@ -14,10 +14,14 @@ export interface EditorProps {
   set: { ohms(v: number): void; farads(v: number): void; ledColor(hex: string): void; chip(id: string): void }
 }
 
-/** The value of the selected part, or of the next part to place. Shows nothing when there is nothing to set. */
+/**
+ * The value of the selected part, or of the next part to place. The bar is always drawn, at the same height,
+ * so that selecting a part never moves the board under the pointer.
+ */
 export function Editor({ part, tool, next, set }: EditorProps) {
   const kind = part ? part.kind : tool === 'wire' ? null : tool
-  if (!kind || (!part && !HAS_VALUE.includes(kind))) return null
+  if (!kind || (!part && !HAS_VALUE.includes(kind)))
+    return <div className="editor"><span className="muted">Click a part to change its value, or pick a part tool to set the value of the next one.</span></div>
   const ohms = part?.kind === 'resistor' ? part.ohms ?? next.ohms : next.ohms
   const farads = part?.kind === 'capacitor' ? part.farads ?? next.farads : next.farads
   const ledColor = part?.kind === 'led' ? part.color ?? next.ledColor : next.ledColor

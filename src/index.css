@@ -147,3 +147,7 @@ button.danger-solid:hover:not(:disabled) { border-color: #b83a3a; background: #b
 .dialog h2 { margin: 0 0 8px; font-size: 16px; }
 .dialog p { margin: 0 0 16px; color: var(--muted); }
 .dialog .row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* The value bar has one fixed height, whatever it shows, so selecting a part never moves the board. */
+.editor { flex-wrap: nowrap; height: 48px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; }
+.editor > * { flex: none; }

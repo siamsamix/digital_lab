@@ -29,7 +29,7 @@ export function Workspace() {
   const svgRef = useRef<SVGSVGElement>(null)
   const workRef = useRef<HTMLElement>(null)
   const anchor = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null) // the point to keep under the pointer while zooming
-  const suppress = useRef(false) // the click that follows a drag is not a real click
+  const suppress = useRef(false) // the click that follows a press on a part is not a real click: the press already selected it
   const { history, inputs, sim, running, tool, pending, notice, color, selected, draft, drag, zoom,
     startWire, addBend, finishWire, select, place, toggleSwitch, press, dragStart, dragMove } = useApp()
   const circuit = history.present
@@ -72,7 +72,8 @@ export function Workspace() {
     const release = () => {
       const s = useApp.getState()
       s.releaseAll()
-      if (s.drag && s.dragEnd()) { suppress.current = true; setTimeout(() => { suppress.current = false }, 0) }
+      if (s.drag) s.dragEnd()
+      if (suppress.current) setTimeout(() => { suppress.current = false }, 0) // the click comes right after the release
     }
     window.addEventListener('keydown', onKey)
     window.addEventListener('mouseup', release)
@@ -132,6 +133,7 @@ export function Workspace() {
 
   // Pressing on a part picks it up. Pressing on a leg of a two-legged part drags just that leg.
   const onMouseDown = (e: MouseEvent) => {
+    suppress.current = false
     if (e.button !== 0 || tool !== 'wire' || draft) return
     const el = e.target as Element
     if (!el.closest(PART_BODY)) return
@@ -141,6 +143,7 @@ export function Workspace() {
     const pin = leg != null && TWO_LEGS.has(part.kind) ? Number(leg) : null
     if (pin === null && part.kind === 'supply') return // the supply block stays put: drag its leads instead
     dragStart(part.id, pin, toSvg(e))
+    suppress.current = true // the press selects the part, so the click that follows must not select or deselect anything
   }
 
   const hover = pointer ? nearest(pointer) : null
